@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThemePark Companion — de Minecraft park-mod</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- sierframe uit de mod -->
+<div class="topframe"><div class="neon"></div></div>
+
+<header class="nav">
+  <span class="brand">&#9733; ThemePark Companion</span>
+  <nav>
+    <a href="#download">Download</a>
+    <a href="#kenmerken">Kenmerken</a>
+    <a href="#schermpjes">Schermpjes</a>
+    <a href="#nieuws">Nieuws</a>
+    <a href="#installatie">Installatie</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>ThemePark Companion</h1>
+  <p class="sub">De client-mod die je ThemePark-server een pretpark-HUD geeft: minimap, parkkaart,
+  attractielijst, reisin één klik, pop-ups &mdash; allemaal in de stijl van het park.</p>
+  <p class="versions">
+    <span class="badge green">nieuwste versie: <b id="latest">1.1.0</b></span>
+    <span class="badge" id="badge-notes" hidden></span>
+  </p>
+  <p class="buttons">
+    <a class="btn gold" id="download-btn" href="https://example.com/themepark-companion/download">&#9733; Download</a>
+    <a class="btn purple" href="#installatie">Installatie&shy;handleiding</a>
+  </p>
+  <p class="small">Werkt met Minecraft 1.21.4 op Fabric, NeoForge en Forge. Client-side: geen serverinstallatie nodig.</p>
+</section>
+
+<section id="kenmerken" class="cards">
+  <h2>Kenmerken</h2>
+  <div class="grid">
+    <div class="card"><h3>&#9733; Sierframe</h3><p>Een decoratieve balk met gouden randen en een paars&harr;groene neonlijn over de top van je scherm. Waarschuwingen en de minimap schuiven er netjes onder.</p></div>
+    <div class="card"><h3>&#9878; Parkkaart &amp; minimap</h3><p>De hele wereld als kaart (M) en een minimap in de hoek. Elke attractie met naamlabel; favorieten krijgen een ster.</p></div>
+    <div class="card"><h3>&#9654; Reisin &eacute;&eacute;n klik</h3><p>&ldquo;Ga&rdquo; teleporteert je via het ThemePark-menu naar de attractie; &ldquo;Route&rdquo; tekent een pijl op de minimap tot je er bent.</p></div>
+    <div class="card"><h3>&#9888; Pop-ups</h3><p>Banners vallen uit de top wanneer een attractie opent, sluit of kapot gaat &mdash; met icoon en optioneel geluid, in het Nederlands.</p></div>
+    <div class="card"><h3>&#9733; Tab-overlay</h3><p>Houd Tab in voor &ldquo;In het park&rdquo;: spelershoofden, namen en afstanden in een paneel dat uit de topbalk naar beneden glijdt.</p></div>
+    <div class="card"><h3>&#9906; Berichten &amp; updates</h3><p>De mod controleert deze website: nieuwe versie? Dan krijg je een klikbare melding in de chat. Parkberichten verschijnen automatisch.</p></div>
+  </div>
+</section>
+
+<section id="schermpjes" class="shots">
+  <h2>Schermpjes</h2>
+  <div class="shotgrid">
+    <figure><img src="img/hud.png" alt="HUD met sierframe en minimap"><figcaption>HUD: sierframe, minimap met naamlabels</figcaption></figure>
+    <figure><img src="img/lijst.png" alt="Attractielijst"><figcaption>Attractielijst met statussen en favorieten</figcaption></figure>
+    <figure><img src="img/map.png" alt="Parkkaart"><figcaption>Parkkaart (M) met labels en &starf; Baron 1898</figcaption></figure>
+    <figure><img src="img/tab.png" alt="Tab-overlay"><figcaption>Tab-overlay met spelershoofden</figcaption></figure>
+  </div>
+</section>
+
+<section id="nieuws" class="news">
+  <h2>Nieuws &amp; parkberichten</h2>
+  <p class="small">Deze berichten verschijnen na het joinen automatisch in de chat in-game.
+  Ze beheer je in <code>api/update.json</code>.</p>
+  <div id="news" class="newsgrid">
+    <!-- fallback voor preview zonder netwerk; script.js vervangt dit -->
+    <div class="newsitem"><h3>&#9733; Welkom!</h3><p class="date">&mdash;</p><p>Fijne feestdagen in het park. De attracties zijn tot 20:00 open.</p></div>
+    <div class="newsitem"><h3>&#9733; Winter-event</h3><p class="date">&mdash;</p><p>De Pira&ntilde;a is deze week in wintersfeer: kom langs en verzamel de sterren!</p></div>
+    <div class="newsitem"><h3>&#9733; Onderhoud</h3><p class="date">&mdash;</p><p>Vogel Rok is gesloten wegens onderhoud. De Baron draait weer gewoon.</p></div>
+  </div>
+</section>
+
+<section id="installatie" class="install">
+  <h2>Installatie</h2>
+  <ol>
+    <li>Installeer <b>Fabric</b>, <b>NeoForge</b> of <b>Forge</b> voor Minecraft <b>1.21.4</b>.</li>
+    <li>Zet de gedownloade jar in je <code>mods</code>-map. Bij Fabric ook <b>Fabric API</b>.</li>
+    <li>Start het spel en join een ThemePark-server &mdash; de mod doet de rest.</li>
+  </ol>
+  <h2>Server eigenaar? Verbind de mod met jouw website</h2>
+  <p>Zet in het spel <b>Instellingen &rarr; update-URL</b> (of in <code>config/themeparkcompanion/config.json</code>):</p>
+  <pre>"updateUrl": "https://jouwsite.nl/api/update.json"</pre>
+  <p>Daarna beheer je versiemeldingen en parkberichten door alleen dat bestandje aan te passen.
+  Zie <code>website/README.md</code> in de repository.</p>
+</section>
+
+<footer>
+  <div class="neon small-neon"></div>
+  <p>&#9733; ThemePark Companion &mdash; gemaakt voor servers met het <a href="https://www.spigotmc.org/resources/themepark.48648/">ThemePark</a>-plugin. Geen offici&euml;le Minecraft-product.</p>
+</footer>
+
+<script src="script.js"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6e1e574db321c87',t:'MTc5Nzk3MTU1MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6e1e574db321c87',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

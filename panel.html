@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controlepaneel — ThemePark Companion</title>
+<style>
+:root{--bg:#0f1016;--panel:#151020;--band:#1a1420;--gold:#f2b632;--gold-dim:#8a6a16;
+--purple:#a24ad6;--green:#3cc44c;--red:#e05555;--text:#e8e6f0;--muted:#a8a4b8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+.top{height:14px;background:#15101f;border-bottom:2px solid var(--gold);position:relative}
+.top::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:2px;
+background:linear-gradient(90deg,var(--purple),var(--green));box-shadow:0 0 8px var(--purple)}
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+h1{color:var(--gold);font-size:24px;margin:6px 0 4px}
+h2{color:var(--gold);font-size:17px;margin:0 0 10px;border-bottom:1px solid var(--gold-dim);padding-bottom:4px}
+h3{color:var(--purple);margin:12px 0 6px;font-size:15px}
+.sub{color:var(--muted);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--gold-dim);border-radius:8px;padding:14px 16px;margin:14px 0}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+.stat{background:var(--panel);border:1px solid var(--gold-dim);border-radius:8px;padding:12px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--gold)}
+.stat span{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #26203a}
+th{color:var(--gold)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#555}
+.dot.on{background:var(--green);box-shadow:0 0 6px var(--green)}
+.events{max-height:240px;overflow-y:auto;font-size:13px}
+.events div{padding:3px 0;border-bottom:1px solid #201a2e}
+.events b{color:var(--purple)}
+input,textarea,button{font:inherit;border-radius:5px;border:1px solid var(--gold-dim);
+background:var(--band);color:var(--text);padding:8px 10px}
+textarea{width:100%;resize:vertical}
+button{cursor:pointer;font-weight:700}
+button.gold{background:var(--gold);border-color:var(--gold);color:#161005}
+button.purple{background:var(--purple);border-color:var(--purple);color:#fff}
+button.green{background:var(--green);border-color:var(--green);color:#0a1a05}
+button.red{background:var(--red);border-color:var(--red);color:#fff}
+button:hover{filter:brightness(1.12)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{color:var(--muted);font-size:13px}
+.msg{padding:8px 12px;border:1px solid var(--gold-dim);border-left:4px solid var(--gold);
+border-radius:6px;background:var(--band);margin:6px 0;font-size:14px}
+.msg small{color:var(--green)}
+.flash{color:var(--green);font-size:13px;min-height:18px}
+.err{color:var(--red);font-size:13px;min-height:18px}
+.muted{color:var(--muted)}
+code{background:var(--band);border:1px solid var(--gold-dim);padding:1px 6px;border-radius:4px}
+a{color:var(--gold)}
+#login{max-width:420px;margin:60px auto}
+#login input{width:100%;margin:6px 0 2px}
+</style>
+</head>
+<body>
+<div class="top"></div>
+
+<!-- LOGIN -->
+<div id="login" class="wrap">
+  <div class="card">
+    <h1>&#9733; Controlepaneel</h1>
+    <p class="sub">ThemePark Companion &mdash; werkt rechtstreeks op jouw GitHub-repository
+    (waar de website via GitHub Pages staat).</p>
+    <label>Repository (eigenaar/naam, bijv. <code>joop/themepark-site</code>)
+      <input id="r-repo" placeholder="joop/themepark-site"></label>
+    <label>GitHub-token (fine-grained, Contents: read &amp; write &mdash;
+      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">maak er hier &eacute;&eacute;n</a>,
+      alleen voor deze repo)
+      <input id="r-token" type="password" placeholder="github_pat_..."></label>
+    <label>Branch <input id="r-branch" value="main"></label>
+    <details style="margin-top:8px"><summary class="sub">Optioneel: eigen panelserver voor live speler-statistieken</summary>
+      <label>URL (bijv. <code>http://thuis-ip:8080</code>)<input id="r-live" placeholder="leeg = uit"></label>
+      <label>Sleutel (uit <code>website/.panel-key</code>)<input id="r-key" type="password"></label>
+    </details>
+    <div class="err" id="lerr"></div>
+    <button class="gold" style="width:100%;margin-top:8px" onclick="login()">Open paneel</button>
+    <p class="sub">Het token blijft in <i>jouw</i> browser (localStorage) en wordt nooit in de
+    repository opgeslagen.</p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="app" class="wrap" hidden>
+  <h1>&#9733; Controlepaneel <span class="sub" id="repo-name"></span></h1>
+  <p class="sub">Wijzigingen worden als commits naar GitHub gepusht; spelers zien ze zodra de
+  GitHub Pages-build klaar is (&plusmn;1 minuut).</p>
+
+  <div id="live-section" hidden>
+    <div class="stats">
+      <div class="stat"><b id="s-online">0</b><span>spelers online</span></div>
+      <div class="stat"><b id="s-rides">0</b><span>attracties bekend</span></div>
+      <div class="stat"><b id="s-open">0</b><span>nu open</span></div>
+      <div class="stat"><b id="s-msgs">0</b><span>berichten in repo</span></div>
+    </div>
+    <div class="card">
+      <h2>&#9878; Spelers &amp; activiteit (panelserver)</h2>
+      <div style="overflow-x:auto"><table id="players">
+        <tr><th></th><th>speler</th><th>versie</th><th>server</th><th>attracties</th><th>open</th><th>laatst</th></tr>
+      </table></div>
+      <div class="events" id="events" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>&#9906; Bericht naar alle spelers</h2>
+    <textarea id="btext" rows="2" placeholder="Bijv: De Pira&ntilde;a gaat over 5 minuten dicht!"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="gold" onclick="sendBroadcast()">&#9733; Verstuur naar iedereen</button>
+      <span class="flash" id="bok"></span>
+    </div>
+    <p class="sub">Komt binnen &plusmn;20 minuten in de chat van spelers die de mod draaien
+    (staat in <code>api/broadcast.json</code>, geldigheid 20 min).</p>
+    <div id="bhist" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>&#9733; Updates &amp; parkberichten (api/update.json)</h2>
+    <div class="row">
+      <label>Nieuwste versie <input id="u-latest" size="8"></label>
+      <label>Download-URL <input id="u-url" size="34"></label>
+    </div>
+    <p style="margin:8px 0 4px"><label>Release-notities<br>
+      <textarea id="u-notes" rows="2" style="margin-top:4px"></textarea></label></p>
+    <h3>Parkberichten (chat bij het joinen + nieuws op de site)</h3>
+    <div id="umsgs"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="green" onclick="addMsg()">+ bericht toevoegen</button>
+      <button class="purple" onclick="saveUpdate()">Opslaan &amp; publiceren</button>
+      <span class="flash" id="uok"></span>
+    </div>
+  </div>
+
+  <p class="sub">Repository: <code id="repo-foot"></code> &middot; branch <code id="branch-foot"></code>
+  &middot; <button class="red" style="padding:2px 10px" onclick="logout()">uitloggen</button></p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let CFG = JSON.parse(localStorage.getItem('tppanel') || 'null') ||
+          {repo: '', token: '', branch: 'main', live: '', key: ''};
+let UPDATE = {messages: []}, BCAST = {messages: []};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const b64 = s => btoa(unescape(encodeURIComponent(s)));
+const now = () => new Date().toTimeString().slice(0, 5);
+
+async function ghGet(path) {
+  const r = await fetch(`https://api.github.com/repos/${CFG.repo}/contents/${path}?ref=${CFG.branch}`,
+    {headers: {'Authorization': 'Bearer ' + CFG.token, 'Accept': 'application/vnd.github+json'}});
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+  return r.json();
+}
+async function ghPut(path, text, msg) {
+  let sha;
+  try { sha = (await ghGet(path)).sha; } catch (e) { /* nieuw bestand */ }
+  const r = await fetch(`https://api.github.com/repos/${CFG.repo}/contents/${path}`, {
+    method: 'PUT',
+    headers: {'Authorization': 'Bearer ' + CFG.token, 'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'},
+    body: JSON.stringify({message: msg, content: b64(text), branch: CFG.branch, sha})
+  });
+  if (!r.ok) throw new Error('GitHub ' + r.status + ': ' + (await r.text()).slice(0, 140));
+  return r.json();
+}
+async function rawGet(path) {
+  const r = await fetch(`https://raw.githubusercontent.com/${CFG.repo}/${CFG.branch}/${path}?t=${Date.now()}`);
+  if (!r.ok) throw new Error('raw ' + r.status);
+  return r.text();
+}
+
+async function login() {
+  CFG.repo = $('r-repo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
+  CFG.token = $('r-token').value.trim();
+  CFG.branch = $('r-branch').value.trim() || 'main';
+  CFG.live = $('r-live').value.trim();
+  CFG.key = $('r-key').value.trim();
+  if (!CFG.repo || !CFG.token) { $('lerr').textContent = 'Repository en token zijn nodig.'; return; }
+  try {
+    const r = await fetch(`https://api.github.com/repos/${CFG.repo}`,
+      {headers: {'Authorization': 'Bearer ' + CFG.token}});
+    if (!r.ok) throw new Error(r.status);
+  } catch (e) { $('lerr').textContent = 'Kan repository niet lezen (check naam + token).'; return; }
+  localStorage.setItem('tppanel', JSON.stringify(CFG));
+  openPanel();
+}
+
+function logout() { localStorage.removeItem('tppanel'); location.reload(); }
+
+async function openPanel() {
+  $('login').hidden = true; $('app').hidden = false;
+  $('repo-name').textContent = CFG.repo; $('repo-foot').textContent = CFG.repo;
+  $('branch-foot').textContent = CFG.branch;
+  try {
+    UPDATE = JSON.parse(await rawGet('api/update.json'));
+  } catch (e) { UPDATE = {latest: '', url: '', notes: '', messages: []}; }
+  $('u-latest').value = UPDATE.latest || '';
+  $('u-url').value = UPDATE.url || '';
+  $('u-notes').value = UPDATE.notes || '';
+  renderMsgs();
+  await loadBroadcast();
+  if (CFG.live) { $('live-section').hidden = false; refreshLive(); }
+}
+async function loadBroadcast() {
+  try { BCAST = JSON.parse(await rawGet('api/broadcast.json')); }
+  catch (e) { BCAST = {messages: []}; }
+  $('bhist').innerHTML = (BCAST.messages || []).length ? '' :
+    '<p class="muted">Nog geen live berichten in de repository.</p>';
+  for (const b of (BCAST.messages || []).slice().reverse())
+    $('bhist').insertAdjacentHTML('beforeend',
+      `<div class="msg">&#9733; ${esc(b.text)} <small>&mdash; ${b.time || ''}</small></div>`);
+}
+
+async function sendBroadcast() {
+  const text = $('btext').value.trim();
+  if (!text) return;
+  BCAST.messages = BCAST.messages || [];
+  BCAST.messages.push({id: Date.now(), time: now(), text});
+  BCAST.messages = BCAST.messages.slice(-20);
+  try {
+    await ghPut('api/broadcast.json', JSON.stringify(BCAST, null, 2),
+      'broadcast: ' + text.slice(0, 60));
+    $('bok').textContent = 'Gepusht naar GitHub! Spelers zien het binnen \u00b11 minuut.';
+  } catch (e) { $('bok').textContent = ''; $('bok').className = 'err'; $('bok').textContent = e.message; }
+  $('btext').value = '';
+  setTimeout(() => { $('bok').textContent = ''; $('bok').className = 'flash'; }, 5000);
+  loadBroadcast();
+}
+
+function renderMsgs() {
+  const w = $('umsgs');
+  w.innerHTML = (UPDATE.messages || []).length ? '' : '<p class="muted">Geen parkberichten.</p>';
+  (UPDATE.messages || []).forEach((m, i) => {
+    w.insertAdjacentHTML('beforeend',
+      `<div class="msg"><b>${esc(m.title || '')}</b> ${esc(m.text || '')}
+       <button class="red" style="float:right;padding:2px 8px" onclick="delMsg(${i})">&times;</button></div>`);
+  });
+}
+function addMsg() {
+  const t = prompt('Titel van het bericht:', 'Nieuws');
+  if (t === null) return;
+  const x = prompt('Tekst:', '');
+  if (x === null) return;
+  UPDATE.messages = UPDATE.messages || [];
+  UPDATE.messages.push({title: t, text: x});
+  renderMsgs();
+}
+function delMsg(i) { UPDATE.messages.splice(i, 1); renderMsgs(); }
+
+async function saveUpdate() {
+  const doc = {latest: $('u-latest').value.trim(), url: $('u-url').value.trim(),
+               notes: $('u-notes').value.trim(), messages: UPDATE.messages || []};
+  try {
+    await ghPut('api/update.json', JSON.stringify(doc, null, 2),
+      'update: versie ' + (doc.latest || '?'));
+    $('uok').textContent = 'Gepubliceerd! (chat bij het volgende joinen, site na \u00b11 min)';
+  } catch (e) { $('uok').textContent = e.message; }
+  setTimeout(() => $('uok').textContent = '', 5000);
+}
+
+/* Optioneel: live speler-statistieken van de eigen panelserver */
+async function refreshLive() {
+  if (!CFG.live) return;
+  try {
+    const r = await fetch(CFG.live.replace(/\/+$/, '') + '/api/data', {headers: {'X-Key': CFG.key}});
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    const names = Object.keys(data.players || {});
+    const online = names.filter(n => data.players[n].online);
+    $('s-online').textContent = online.length;
+    $('s-rides').textContent = names.reduce((a, n) => a + (+data.players[n].rides || 0), 0);
+    $('s-open').textContent = names.reduce((a, n) => a + (+data.players[n].open || 0), 0);
+    $('s-msgs').textContent = (BCAST.messages || []).length;
+    const t = $('players');
+    t.innerHTML = '<tr><th></th><th>speler</th><th>versie</th><th>server</th><th>attracties</th><th>open</th><th>laatst</th></tr>';
+    for (const n of names) {
+      const p = data.players[n];
+      const ago = p.last ? Math.max(0, Math.round(Date.now() / 1000 - p.last)) + 's' : '?';
+      t.insertAdjacentHTML('beforeend',
+        `<tr><td><span class="dot ${p.online ? 'on' : ''}"></span></td><td>${esc(n)}</td>` +
+        `<td>${esc(p.version)}</td><td>${esc(p.server)}</td><td>${p.rides}</td><td>${p.open}</td><td>${ago}</td></tr>`);
+    }
+    const ev = $('events');
+    ev.innerHTML = (data.events || []).length ? '' : '<p class="muted">Nog geen activiteit.</p>';
+    for (const e of (data.events || []).slice(0, 40))
+      ev.insertAdjacentHTML('beforeend',
+        `<div><small class="muted">${e.time}</small> <b>${esc(e.player)}</b> ${esc(e.text)}</div>`);
+  } catch (e) {
+    $('events').innerHTML = '<p class="muted">Panelserver niet bereikbaar (' + esc(e.message) + ').</p>';
+  }
+}
+setInterval(() => { if (!$('app').hidden && CFG.live) refreshLive(); }, 5000);
+
+/* auto-login met opgeslagen instellingen */
+if (CFG.repo && CFG.token) {
+  $('r-repo').value = CFG.repo; $('r-branch').value = CFG.branch;
+  $('r-live').value = CFG.live; $('r-key').value = CFG.key;
+  openPanel();
+}
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6e1e597d8d51c87',t:'MTc5Nzk3MTU1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6e1e597d8d51c87',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

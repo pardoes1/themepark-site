@@ -1,0 +1,138 @@
+/* ThemePark Companion website — zelfde stijl als de mod: donker, goud, paars/groen neon. */
+:root {
+  --bg: #0f1016;
+  --panel: #151020;
+  --band: #1a1420;
+  --gold: #f2b632;
+  --gold-dim: #8a6a16;
+  --purple: #a24ad6;
+  --green: #3cc44c;
+  --text: #e8e6f0;
+  --muted: #a8a4b8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 16px/1.6 "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* sierframe */
+.topframe {
+  height: 18px;
+  background: #15101f;
+  border-top: 3px solid var(--gold);
+  border-bottom: 3px solid var(--gold-dim);
+  position: relative;
+}
+.neon {
+  position: absolute;
+  left: 8px; right: 8px; top: 5px; height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--purple), var(--green));
+  box-shadow: 0 0 8px var(--purple);
+}
+.small-neon { position: static; height: 4px; margin: 8px 0; }
+
+/* nav */
+.nav {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  align-items: center; justify-content: space-between;
+  padding: 14px 24px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--gold-dim);
+}
+.brand { color: var(--gold); font-weight: 700; letter-spacing: 0.5px; }
+.nav a { color: var(--text); text-decoration: none; margin-left: 14px; }
+.nav a:hover { color: var(--gold); }
+
+/* hero */
+.hero { text-align: center; padding: 56px 20px 40px; }
+.hero h1 {
+  margin: 0;
+  font-size: 44px;
+  color: var(--gold);
+  text-shadow: 0 0 18px rgba(242, 182, 50, 0.35);
+}
+.sub { max-width: 640px; margin: 14px auto; color: var(--muted); }
+.versions { margin: 8px 0 20px; }
+.badge {
+  display: inline-block;
+  padding: 5px 14px;
+  margin: 0 6px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 999px;
+  background: var(--band);
+  color: var(--text);
+}
+.badge.green { border-color: var(--green); color: var(--green); }
+.buttons { margin: 10px 0 6px; }
+.btn {
+  display: inline-block;
+  padding: 12px 26px;
+  margin: 6px;
+  border-radius: 6px;
+  border: 1px solid var(--gold-dim);
+  text-decoration: none;
+  font-weight: 700;
+}
+.btn.gold { background: var(--gold); color: #161005; border-color: var(--gold); }
+.btn.gold:hover { box-shadow: 0 0 14px rgba(242, 182, 50, 0.5); }
+.btn.purple { background: var(--purple); color: #fff; border-color: var(--purple); }
+.btn.purple:hover { box-shadow: 0 0 14px rgba(162, 74, 214, 0.5); }
+.small { color: var(--muted); font-size: 14px; }
+code { background: var(--band); border: 1px solid var(--gold-dim); padding: 1px 6px; border-radius: 4px; }
+pre {
+  background: var(--band);
+  border: 1px solid var(--gold-dim);
+  padding: 10px 14px;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+/* secties */
+section { padding: 36px 20px; max-width: 1060px; margin: 0 auto; }
+section h2 {
+  color: var(--gold);
+  border-bottom: 2px solid var(--gold-dim);
+  padding-bottom: 6px;
+}
+
+/* kenmerken */
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--gold-dim);
+  border-top: 3px solid var(--purple);
+  border-radius: 8px;
+  padding: 16px 18px;
+}
+.card:nth-child(even) { border-top-color: var(--green); }
+.card h3 { margin: 0 0 6px; color: var(--gold); font-size: 18px; }
+.card p { margin: 0; color: var(--muted); }
+
+/* schermpjes */
+.shotgrid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.shotgrid img { width: 100%; border: 1px solid var(--gold-dim); border-radius: 6px; display: block; }
+.shotgrid figcaption { color: var(--muted); font-size: 13px; margin-top: 6px; text-align: center; }
+
+/* nieuws */
+.newsgrid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.newsitem {
+  background: var(--panel);
+  border: 1px solid var(--gold-dim);
+  border-left: 4px solid var(--gold);
+  border-radius: 6px;
+  padding: 12px 16px;
+}
+.newsitem h3 { margin: 0; color: var(--purple); }
+.newsitem .date { color: var(--green); font-size: 13px; margin: 2px 0 8px; }
+.newsitem p { margin: 0; color: var(--text); }
+
+/* installatie */
+.install ol { color: var(--muted); }
+.install b { color: var(--text); }
+
+footer { text-align: center; padding: 26px 16px 34px; color: var(--muted); border-top: 1px solid var(--gold-dim); margin-top: 30px; }
+footer a { color: var(--gold); }
